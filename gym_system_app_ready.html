@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Gym System">
+  <meta name="theme-color" content="#020617">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="apple-touch-icon" href="icon.png">
+  <title>Gym System TikTok App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800;900&display=swap');
+    :root{
+      --bg:#020617; --panel:rgba(15,23,42,.82); --line:rgba(255,255,255,.08); --text:#f8fafc;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; min-height:100vh; color:var(--text); font-family:'Outfit',sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(56,189,248,.11), transparent 30%),
+        radial-gradient(circle at bottom left, rgba(249,115,22,.10), transparent 26%),
+        linear-gradient(180deg,#020617 0%, #0f172a 100%);
+      background-attachment:fixed;
+    }
+    .glass{
+      background:var(--panel);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border:1px solid var(--line);
+      box-shadow:0 18px 48px rgba(0,0,0,.24);
+    }
+    .top-select{
+      appearance:none; width:100%; min-width:220px; border-radius:14px; outline:none;
+      color:#f8fafc; padding:11px 40px 11px 14px; font-weight:800; font-size:14px;
+      background:
+        linear-gradient(180deg,rgba(15,23,42,.98),rgba(15,23,42,.98)) padding-box,
+        linear-gradient(135deg, rgba(56,189,248,.22), rgba(99,102,241,.22)) border-box;
+      border:1px solid transparent;
+      background-image:
+        linear-gradient(180deg,rgba(15,23,42,.98),rgba(15,23,42,.98)),
+        linear-gradient(135deg, rgba(56,189,248,.22), rgba(99,102,241,.22)),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23f8fafc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+      background-repeat:no-repeat,no-repeat,no-repeat;
+      background-position:center,center,right 12px center;
+      background-size:auto,auto,18px;
+    }
+    .top-select option{background:#0f172a;color:#f8fafc}
+    .day-chip{transition:.18s ease; opacity:.58; border:1px solid rgba(255,255,255,.06)}
+    .day-chip.active{
+      opacity:1; transform:translateY(-2px); border-color:rgba(56,189,248,.42);
+      box-shadow:0 0 0 1px rgba(56,189,248,.16) inset, 0 10px 24px rgba(56,189,248,.14);
+      background:rgba(14,165,233,.08);
+    }
+    .section-title{
+      font-size:10px; letter-spacing:.18em; text-transform:uppercase; font-weight:900;
+      padding:6px 10px; border-radius:999px; display:inline-flex; align-items:center; gap:7px;
+    }
+    .exercise-grid{display:grid; grid-template-columns:1fr; gap:8px}
+    .exercise-card{
+      border-radius:18px; padding:10px 10px 9px 10px; background:rgba(15,23,42,.66);
+      border:1px solid rgba(255,255,255,.06); cursor:pointer; transition:.16s ease;
+      text-align:left; width:100%;
+    }
+    .exercise-card:hover{transform:translateY(-1px)}
+    .exercise-name{font-weight:900; font-size:13px; line-height:1.12}
+    .exercise-label{font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:#94a3b8; margin-top:4px}
+    .exercise-tip{font-size:10px; line-height:1.32; color:#64748b; margin-top:5px}
+    .icon-box{
+      width:34px; height:34px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+      background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.05); flex:0 0 auto;
+    }
+    .note{font-size:11px; line-height:1.4; color:#94a3b8}
+    @media (min-width:760px){
+      .section-columns{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px}
+      .exercise-card{padding:12px}
+      .exercise-name{font-size:14px}
+      .exercise-tip{font-size:11px}
+      .icon-box{width:38px; height:38px; border-radius:14px}
+    }
+    @media (max-width:640px){
+      h1.main-title{font-size:1.8rem!important}
+      .top-select{min-width:0}
+    }
+  </style>
+</head>
+<body class="min-h-screen p-3 sm:p-4 md:p-8">
+  <div class="max-w-6xl mx-auto">
+    <div class="glass rounded-3xl p-3 md:p-5 mb-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></div>
+        <div>
+          <div class="text-sm font-bold text-slate-200">Modo de visualização</div>
+          <div class="text-[11px] text-slate-400">Toque no exercício para tentar abrir o app do TikTok</div>
+        </div>
+      </div>
+      <div class="w-full md:w-auto">
+        <select id="day-selector" class="top-select">
+          <option value="today">📅 Hoje (Automático)</option>
+          <option value="1">Segunda-feira</option>
+          <option value="2">Terça-feira</option>
+          <option value="3">Quarta-feira</option>
+          <option value="4">Quinta-feira</option>
+          <option value="5">Sexta-feira</option>
+          <option value="6">Sábado</option>
+          <option value="0">Domingo</option>
+        </select>
+      </div>
+    </div>
+
+    <header class="text-center mb-4">
+      <h1 class="main-title text-5xl font-black tracking-tight mb-2 bg-gradient-to-r from-sky-400 via-indigo-400 to-fuchsia-400 bg-clip-text text-transparent">
+        GYM SYSTEM
+      </h1>
+      <p id="display-date" class="text-slate-400 text-sm"></p>
+    </header>
+
+    <div class="glass rounded-2xl p-3 mb-5">
+      <p class="note">
+        Esta versão tenta os métodos do arquivo que você mandou: deep link <b>snssdk1233://</b>, iframe oculto, intent Android e fallback para busca web do TikTok.
+      </p>
+    </div>
+
+    <section id="workout-content" class="mb-7"></section>
+
+    <section class="grid grid-cols-4 sm:grid-cols-7 gap-2 sm:gap-3 mb-6">
+      <button id="mini-0" class="day-chip glass rounded-2xl p-2.5 text-center" data-day="0"><span class="block text-[10px] uppercase tracking-widest text-slate-400">Dom</span><i class="fa-solid fa-bed text-xs mt-1"></i></button>
+      <button id="mini-1" class="day-chip glass rounded-2xl p-2.5 text-center" data-day="1"><span class="block text-[10px] uppercase tracking-widest text-slate-300">Seg</span><i class="fa-solid fa-bolt text-xs mt-1 text-sky-400"></i></button>
+      <button id="mini-2" class="day-chip glass rounded-2xl p-2.5 text-center" data-day="2"><span class="block text-[10px] uppercase tracking-widest text-slate-300">Ter</span><i class="fa-solid fa-bolt text-xs mt-1 text-rose-400"></i></button>
+      <button id="mini-3" class="day-chip glass rounded-2xl p-2.5 text-center" data-day="3"><span class="block text-[10px] uppercase tracking-widest text-slate-300">Qua</span><i class="fa-solid fa-bolt text-xs mt-1 text-orange-400"></i></button>
+      <button id="mini-4" class="day-chip glass rounded-2xl p-2.5 text-center" data-day="4"><span class="block text-[10px] uppercase tracking-widest text-slate-300">Qui</span><i class="fa-solid fa-bolt text-xs mt-1 text-sky-400"></i></button>
+      <button id="mini-5" class="day-chip glass rounded-2xl p-2.5 text-center" data-day="5"><span class="block text-[10px] uppercase tracking-widest text-slate-300">Sex</span><i class="fa-solid fa-bolt text-xs mt-1 text-rose-400"></i></button>
+      <button id="mini-6" class="day-chip glass rounded-2xl p-2.5 text-center" data-day="6"><span class="block text-[10px] uppercase tracking-widest text-slate-300">Sáb</span><i class="fa-solid fa-bolt text-xs mt-1 text-orange-400"></i></button>
+    </section>
+  </div>
+
+  <script>
+    const days = ["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
+
+    const tips = {
+      "Supino reto":"Pés firmes, escápulas encaixadas e descida controlada.",
+      "Supino inclinado":"Peito alto, controle na descida e subida firme.",
+      "Crossover":"Feche na frente com controle e cotovelos semiflexionados.",
+      "Crucifixo":"Alongue o peito e volte sem bater os halteres.",
+      "Desenvolvimento":"Abdômen firme e sem arquear demais a lombar.",
+      "Elevação lateral":"Suba até a linha dos ombros sem embalo.",
+      "Pulley corda":"Cotovelos colados e extensão completa do tríceps.",
+      "Francês corda":"Cotovelos fechados e foco total no tríceps.",
+      "Tríceps testa barra":"Desça controlando e mantenha os cotovelos firmes.",
+      "Extensora":"Estenda sem travar forte o joelho e desça devagar.",
+      "Agachamento búlgaro":"Pé firme, tronco estável e descida vertical.",
+      "Leg press":"Lombar apoiada e amplitude sob controle.",
+      "Mesa flexora":"Contraia posterior e retorne sem soltar o peso.",
+      "Panturrilha":"Suba o máximo e desça alongando bem.",
+      "Pulley":"Puxe com o peito aberto e sem jogar o corpo.",
+      "Remada baixa":"Tronco firme e puxada até a linha do abdômen.",
+      "Serrote":"Puxe em direção ao quadril e controle a volta.",
+      "Remada curvada":"Coluna neutra e barra em direção ao abdômen.",
+      "Crucifixo inverso cabo bilateral":"Abra para trás com foco no posterior.",
+      "Elevação frontal com halteres":"Suba até a linha dos ombros sem balanço.",
+      "Barra W":"Cotovelos fixos, subida forte e descida controlada.",
+      "Rosca martelo":"Pegada neutra e sem balanço no tronco.",
+      "Rosca concentrada":"Contraia forte no topo e desça devagar."
+    };
+
+    const searchTerms = {
+      "Supino reto":"supino reto como fazer correto treino peito",
+      "Supino inclinado":"supino inclinado como fazer treino peito",
+      "Crossover":"crossover peitoral como fazer treino",
+      "Crucifixo":"crucifixo halter como fazer treino peito",
+      "Desenvolvimento":"desenvolvimento ombro como fazer treino",
+      "Elevação lateral":"elevação lateral ombro como fazer treino",
+      "Pulley corda":"tríceps pulley corda como fazer treino",
+      "Francês corda":"tríceps francês corda como fazer treino",
+      "Tríceps testa barra":"tríceps testa como fazer treino",
+      "Extensora":"cadeira extensora como fazer treino perna",
+      "Agachamento búlgaro":"agachamento búlgaro como fazer treino",
+      "Leg press":"leg press como fazer treino perna",
+      "Mesa flexora":"mesa flexora como fazer treino perna",
+      "Panturrilha":"panturrilha como fazer treino academia",
+      "Pulley":"pulley costas como fazer treino",
+      "Remada baixa":"remada baixa como fazer treino costas",
+      "Serrote":"remada serrote halter como fazer treino costas",
+      "Remada curvada":"remada curvada como fazer treino costas",
+      "Crucifixo inverso cabo bilateral":"crucifixo inverso cabo como fazer ombro",
+      "Elevação frontal com halteres":"elevação frontal halter como fazer ombro",
+      "Barra W":"rosca barra W bíceps como fazer treino",
+      "Rosca martelo":"rosca martelo bíceps como fazer treino",
+      "Rosca concentrada":"rosca concentrada bíceps como fazer treino"
+    };
+
+    const treinos = {
+      push: {
+        title:"Push (Peito + Ombro + Tríceps)",
+        color:"sky",
+        sections:[
+          {name:"Peito", icon:"fa-heart-pulse", exercises:["Supino reto","Supino inclinado","Crossover","Crucifixo"]},
+          {name:"Ombro", icon:"fa-person-rays", exercises:["Desenvolvimento","Elevação lateral"]},
+          {name:"Tríceps", icon:"fa-bolt", exercises:["Pulley corda","Francês corda","Tríceps testa barra"]}
+        ]
+      },
+      legs: {
+        title:"Pernas (Completo)",
+        color:"rose",
+        sections:[
+          {name:"Pernas", icon:"fa-person-walking", exercises:["Extensora","Agachamento búlgaro","Leg press","Mesa flexora","Panturrilha"]}
+        ]
+      },
+      pull: {
+        title:"Pull (Costas + Ombro + Bíceps)",
+        color:"orange",
+        sections:[
+          {name:"Costas", icon:"fa-dumbbell", exercises:["Pulley","Remada baixa","Serrote","Remada curvada"]},
+          {name:"Ombro", icon:"fa-person-rays", exercises:["Crucifixo inverso cabo bilateral","Elevação frontal com halteres"]},
+          {name:"Bíceps", icon:"fa-fire", exercises:["Barra W","Rosca martelo","Rosca concentrada"]}
+        ]
+      },
+      rest: {
+        title:"Descanso",
+        color:"slate",
+        sections:[
+          {name:"Recuperação", icon:"fa-bed", exercises:["Caminhada leve","Mobilidade","Descanso total"]}
+        ]
+      }
+    };
+
+    function getTreinoByDay(dayIndex){
+      if (dayIndex == 1 || dayIndex == 4) return treinos.push;
+      if (dayIndex == 2 || dayIndex == 5) return treinos.legs;
+      if (dayIndex == 3 || dayIndex == 6) return treinos.pull;
+      return treinos.rest;
+    }
+
+    function openTikTok(exercise, event){
+      if (event) event.preventDefault();
+
+      const term = searchTerms[exercise] || (exercise + " como fazer academia");
+      const encoded = encodeURIComponent(term);
+      const webUrl = "https://www.tiktok.com/search?q=" + encoded;
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const isAndroid = /Android/i.test(navigator.userAgent);
+
+      if (isAndroid) {
+        const intentUrl = "intent://search?q=" + encoded +
+          "#Intent;scheme=https;package=com.zhiliaoapp.musically;" +
+          "S.browser_fallback_url=" + encodeURIComponent(webUrl) + ";end";
+
+        const deepLink = "snssdk1233://search?keyword=" + encoded;
+
+        const iframe = document.createElement('iframe');
+        iframe.style.display = 'none';
+        iframe.src = deepLink;
+        document.body.appendChild(iframe);
+
+        setTimeout(function(){
+          try { document.body.removeChild(iframe); } catch(e){}
+          window.location.href = intentUrl;
+        }, 300);
+
+        setTimeout(function(){
+          if (!document.hidden) {
+            window.location.href = webUrl;
+          }
+        }, 1500);
+
+      } else if (isIOS) {
+        const tiktokScheme = "snssdk1233://search?keyword=" + encoded;
+        window.location.href = tiktokScheme;
+
+        setTimeout(function(){
+          if (!document.hidden) {
+            window.location.href = webUrl;
+          }
+        }, 800);
+
+        setTimeout(function(){
+          if (!document.hidden) {
+            window.open(webUrl, '_blank');
+          }
+        }, 2000);
+
+      } else {
+        window.open(webUrl, '_blank');
+      }
+    }
+
+    function exerciseCard(exercise, color){
+      const tip = tips[exercise] || "Veja a execução com foco em técnica.";
+      const colorMap = {
+        sky:"hover:border-sky-500/30 hover:bg-sky-500/10",
+        rose:"hover:border-rose-500/30 hover:bg-rose-500/10",
+        orange:"hover:border-orange-500/30 hover:bg-orange-500/10",
+        slate:"hover:border-slate-500/30 hover:bg-slate-500/10"
+      };
+      const iconColor = {
+        sky:"text-sky-300",
+        rose:"text-rose-300",
+        orange:"text-orange-300",
+        slate:"text-slate-300"
+      };
+      const escapedExercise = exercise.replace(/'/g, "\'");
+
+      return `
+        <a href="#" onclick="openTikTok('${escapedExercise}', event)"
+           class="exercise-card block ${colorMap[color] || colorMap.sky}">
+          <div class="flex items-start justify-between gap-2.5">
+            <div class="min-w-0">
+              <div class="exercise-name text-slate-100">${exercise}</div>
+              <div class="exercise-label">Abrir no TikTok</div>
+              <div class="exercise-tip">${tip}</div>
+            </div>
+            <div class="icon-box">
+              <i class="fa-brands fa-tiktok ${iconColor[color] || iconColor.sky} text-base"></i>
+            </div>
+          </div>
+        </a>
+      `;
+    }
+
+    function renderWorkout(dayIndex){
+      document.querySelectorAll('.day-chip').forEach(el => el.classList.remove('active'));
+      document.getElementById('mini-' + dayIndex).classList.add('active');
+      document.getElementById('display-date').textContent = days[dayIndex];
+
+      const treino = getTreinoByDay(dayIndex);
+      const colorMap = {
+        sky: {border:'border-sky-500', badge:'bg-sky-500/15 text-sky-300 border-sky-500/30'},
+        rose: {border:'border-rose-500', badge:'bg-rose-500/15 text-rose-300 border-rose-500/30'},
+        orange: {border:'border-orange-500', badge:'bg-orange-500/15 text-orange-300 border-orange-500/30'},
+        slate: {border:'border-slate-500', badge:'bg-slate-500/15 text-slate-300 border-slate-500/30'}
+      };
+      const c = colorMap[treino.color];
+
+      const sectionsHtml = treino.sections.map(section => `
+        <div class="glass rounded-[1.35rem] p-3">
+          <div class="mb-3">
+            <span class="section-title border ${c.badge}">
+              <i class="fa-solid ${section.icon}"></i> ${section.name}
+            </span>
+          </div>
+          <div class="exercise-grid">
+            ${section.exercises.map(ex => exerciseCard(ex, treino.color)).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('workout-content').innerHTML = `
+        <div class="glass rounded-[1.7rem] p-3.5 md:p-7 border-l-[6px] ${c.border}">
+          <div class="mb-4 md:mb-6">
+            <span class="inline-flex rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.22em] font-black border ${c.badge}">
+              Foco do dia
+            </span>
+            <h2 class="text-[1.4rem] md:text-4xl font-black mt-3">${treino.title}</h2>
+            <p class="text-slate-400 mt-2 text-xs md:text-base">Toque em qualquer exercício para tentar abrir o TikTok com a busca do exercício.</p>
+          </div>
+          <div class="section-columns space-y-3 md:space-y-0">
+            ${sectionsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    document.getElementById('day-selector').addEventListener('change', (e) => {
+      const val = e.target.value;
+      renderWorkout(val === 'today' ? new Date().getDay() : parseInt(val, 10));
+    });
+
+    document.querySelectorAll('.day-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const day = parseInt(btn.dataset.day, 10);
+        document.getElementById('day-selector').value = String(day);
+        renderWorkout(day);
+      });
+    });
+
+    renderWorkout(new Date().getDay());
+  </script>
+</body>
+</html>
